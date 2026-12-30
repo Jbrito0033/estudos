@@ -7,15 +7,24 @@
  <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2d4de0">
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#f4f6fb;color:#222}
-header{background:#2d4de0;color:#fff;padding:14px 18px;font-size:20px}
-main{max-width:760px;margin:auto;padding:16px}
-.card{background:#fff;border-radius:12px;padding:16px;margin:10px 0;box-shadow:0 1px 4px #0002}
-button{background:#2d4de0;color:#fff;border:0;border-radius:8px;padding:10px 14px;margin:4px 4px 4px 0;font-size:15px;cursor:pointer}
-button.alt{background:#e3e7f8;color:#2d4de0}
-.ok{color:#0a8f3c;font-weight:bold}.err{color:#c62828;font-weight:bold}
-textarea,input{width:100%;box-sizing:border-box;padding:8px;margin:4px 0}
-#chat{white-space:pre-wrap;background:#eef;border-radius:8px;padding:10px;margin-top:8px}
+:root{--bg:#0f1220;--card:#181c30;--borda:#262b47;--txt:#e8ebf7;--sub:#9aa3c7;--cor:#5b7cff;--cor2:#8a5bff}
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--txt)}
+header{background:linear-gradient(135deg,var(--cor),var(--cor2));color:#fff;padding:18px 20px;font-size:22px;font-weight:700;letter-spacing:.3px;box-shadow:0 4px 20px #5b7cff44}
+main{max-width:780px;margin:auto;padding:18px}
+h2,h3{margin:10px 0}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 6px 24px #0006;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--cor)}
+button{background:linear-gradient(135deg,var(--cor),var(--cor2));color:#fff;border:0;border-radius:10px;padding:10px 16px;margin:5px 5px 5px 0;font-size:15px;font-weight:600;cursor:pointer;transition:filter .15s,transform .1s}
+button:hover{filter:brightness(1.15)}
+button:active{transform:scale(.97)}
+button.alt{background:#222845;color:#c9d2ff;border:1px solid var(--borda)}
+button.alt:hover{border-color:var(--cor)}
+.ok{color:#3ddc84;font-weight:700}.err{color:#ff6b6b;font-weight:700}
+textarea,input{width:100%;padding:10px;margin:6px 0;background:#0f1220;color:var(--txt);border:1px solid var(--borda);border-radius:10px;font-size:15px}
+textarea:focus,input:focus{outline:2px solid var(--cor)}
+#chat{white-space:pre-wrap;background:#0f1220;border:1px solid var(--borda);border-radius:12px;padding:12px;margin-top:10px;color:var(--sub);line-height:1.5}
+p{line-height:1.6;color:var(--sub)}
 </style>
 </head>
 <body>
