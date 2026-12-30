@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Estudos</title>
+ <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2d4de0">
 <style>
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f6fb;color:#222}
 header{background:#2d4de0;color:#fff;padding:14px 18px;font-size:20px}
@@ -119,7 +121,8 @@ async function perguntar(m,n){
   const j=await r.json();chat.textContent=j.content?j.content[0].text:JSON.stringify(j);
  }catch(e){chat.textContent="Sem internet ou chave inválida."}
 }
-home();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+ home();
 </script>
 </body>
 </html>
