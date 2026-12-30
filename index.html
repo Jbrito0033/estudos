@@ -87,51 +87,237 @@ const MATERIAS={
 const app=document.getElementById("app");
 const prog=JSON.parse(localStorage.getItem("prog")||"{}");
 const salvar=()=>localStorage.setItem("prog",JSON.stringify(prog));
+const PLANO_KEY = "planoEstudos";
 
-function home(){
- app.innerHTML="<h2>Escolha a matéria</h2>"+Object.keys(MATERIAS).map(m=>
-  `<div class="card"><b>${m}</b><br>`+NIVEIS.map(n=>{
-    const s=prog[m+n];return `<button class="alt" onclick="aula('${m}','${n}')">${n}${s!=null?" ("+s+"%)":""}</button>`}).join("")+"</div>").join("");
+function menu() {
+  return `
+    <nav class="card">
+      <button onclick="home()">🏠 Início</button>
+      <button class="alt" onclick="plano()">📅 Plano</button>
+      <button class="alt" onclick="organizacao()">📚 Matérias</button>
+      <button class="alt" onclick="revisoes()">🔄 Revisões</button>
+    </nav>`;
 }
-function aula(m,n){
- const d=MATERIAS[m][n];
- app.innerHTML=`<button class="alt" onclick="home()">← Voltar</button>
- <div class="card"><h3>${m} · ${n}</h3><p>${d.aula}</p>
- <button onclick="simulado('${m}','${n}')">Fazer exercícios</button></div>
- <div class="card"><b>👩‍🏫 Professor virtual</b>
- <input id="chave" placeholder="Chave da API (guardada só no seu aparelho)" value="${localStorage.getItem('chave')||''}">
- <textarea id="duvida" rows="3" placeholder="Pergunte sua dúvida..."></textarea>
- <button onclick="perguntar('${m}','${n}')">Perguntar</button><div id="chat"></div></div>`;
+
+function tela(conteudo) {
+  app.innerHTML = menu() + conteudo;
 }
-function simulado(m,n){
- const q=MATERIAS[m][n].quiz;let acertos=0,i=0;
- function mostra(){
-  if(i>=q.length){const p=Math.round(acertos/q.length*100);prog[m+n]=p;salvar();
-   app.innerHTML=`<div class="card"><h3>Resultado: ${p}%</h3><button onclick="home()">Início</button></div>`;return}
-  const x=q[i];
-  app.innerHTML=`<div class="card"><b>${i+1}/${q.length}</b><p>${x.p}</p>`+
-   x.o.map((t,k)=>`<button class="alt" onclick="resp(${k})">${t}</button>`).join("")+`<div id="fb"></div></div>`;
- }
- window.resp=k=>{const ok=k==q[i].c;if(ok)acertos++;
-  document.getElementById("fb").innerHTML=ok?'<p class="ok">Correto!</p>':'<p class="err">Errado. Resposta: '+q[i].o[q[i].c]+'</p>';
-  setTimeout(()=>{i++;mostra()},1200)};
- mostra();
+
+function home() {
+  const materias = Object.keys(MATERIAS);
+  const valores = Object.values(prog);
+  const feitos = valores.length;
+  const media = feitos
+    ? Math.round(valores.reduce((a,b) => a+b,0) / feitos)
+    : 0;
+
+  tela(`
+    <div class="card">
+      <h2>🚀 Meu painel de estudos</h2>
+      <p>Seu espaço de aprendizado e evolução.</p>
+      <h3>Seu desempenho</h3>
+      <h2>${media}%</h2>
+      <p>Média de aproveitamento</p>
+      <p>${feitos} avaliações realizadas</p>
+    </div>
+
+    <div class="card">
+      <h3>📚 Minhas matérias</h3>
+      <p>${materias.length} matérias disponíveis</p>
+      <button onclick="organizacao()">Acessar matérias</button>
+    </div>
+
+    <div class="card">
+      <h3>📅 Planejamento</h3>
+      <p>Organize sua rotina de estudos.</p>
+      <button onclick="plano()">Meu plano de estudos</button>
+    </div>
+
+    <div class="card">
+      <h3>🔄 Revisões</h3>
+      <p>Confira seus resultados e conteúdos estudados.</p>
+      <button onclick="revisoes()">Ver revisões</button>
+    </div>
+  `);
 }
-async function perguntar(m,n){
- const chave=document.getElementById("chave").value,duvida=document.getElementById("duvida").value;
- localStorage.setItem("chave",chave);
- const chat=document.getElementById("chat");chat.textContent="Pensando...";
- try{
-  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",
-   headers:{"content-type":"application/json","x-api-key":chave,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-   body:JSON.stringify({model:"claude-sonnet-4-5",max_tokens:800,
-    system:`Você é um professor paciente de ${m}, nível ${n}, preparando um aluno brasileiro para a vida e concursos. Explique passo a passo, com exemplos simples.`,
-    messages:[{role:"user",content:duvida}]})});
-  const j=await r.json();chat.textContent=j.content?j.content[0].text:JSON.stringify(j);
- }catch(e){chat.textContent="Sem internet ou chave inválida."}
+
+function organizacao() {
+  tela(`
+    <div class="card">
+      <h2>📚 Biblioteca de matérias</h2>
+      <p>Escolha uma matéria para estudar.</p>
+    </div>
+    ${Object.keys(MATERIAS).map(m => `
+      <div class="card">
+        <h3>${m}</h3>
+        ${NIVEIS.map(n => `
+          <button class="alt"
+            onclick="aula('${m}','${n}')">
+            ${n} ${prog[m+n] != null ? "· " + prog[m+n] + "%" : ""}
+          </button>
+        `).join("")}
+      </div>
+    `).join("")}
+  `);
 }
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
- home();
+
+function plano() {
+  const dados = JSON.parse(
+    localStorage.getItem(PLANO_KEY) || "{}"
+  );
+
+  tela(`
+    <div class="card">
+      <h2>📅 Meu plano de estudos</h2>
+      <p>Organize seus estudos da semana.</p>
+
+      <label>Matéria principal</label>
+      <select id="materiaPlano">
+        ${Object.keys(MATERIAS).map(m =>
+          `<option ${dados.materia === m ? "selected" : ""}>${m}</option>`
+        ).join("")}
+      </select>
+
+      <label>Meta diária em minutos</label>
+      <input id="metaPlano" type="number"
+        min="10" value="${dados.meta || 60}">
+
+      <label>Meu planejamento</label>
+      <textarea id="anotacaoPlano"
+        rows="5"
+        placeholder="Escreva o que pretende estudar..."
+      >${dados.anotacao || ""}</textarea>
+
+      <button onclick="salvarPlano()">Salvar planejamento</button>
+    </div>
+  `);
+}
+
+function salvarPlano() {
+  const dados = {
+    materia: document.getElementById("materiaPlano").value,
+    meta: document.getElementById("metaPlano").value,
+    anotacao: document.getElementById("anotacaoPlano").value
+  };
+
+  localStorage.setItem(PLANO_KEY, JSON.stringify(dados));
+
+  alert("Planejamento salvo com sucesso!");
+  plano();
+}
+
+function revisoes() {
+  const itens = Object.keys(prog);
+
+  tela(`
+    <div class="card">
+      <h2>🔄 Meu desempenho</h2>
+      <p>Acompanhe suas avaliações.</p>
+    </div>
+
+    ${itens.length ? itens.map(chave => {
+      const nivel = NIVEIS.find(n => chave.endsWith(n));
+      const materia = chave.slice(0, -nivel.length);
+      return `
+        <div class="card">
+          <h3>${materia}</h3>
+          <p>${nivel}</p>
+          <h2>${prog[chave]}%</h2>
+          <button class="alt"
+            onclick="aula('${materia}','${nivel}')">
+            Estudar novamente
+          </button>
+        </div>
+      `;
+    }).join("") : `
+      <div class="card">
+        <p>Você ainda não realizou avaliações.</p>
+        <button onclick="organizacao()">Começar a estudar</button>
+      </div>
+    `}
+  `);
+}
+
+function aula(m,n) {
+  const d = MATERIAS[m][n];
+
+  tela(`
+    <button class="alt" onclick="organizacao()">← Voltar</button>
+
+    <div class="card">
+      <h2>${m}</h2>
+      <h3>Nível ${n}</h3>
+      <p>${d.aula}</p>
+      <button onclick="simulado('${m}','${n}')">
+        📝 Fazer exercícios
+      </button>
+    </div>
+  `);
+}
+
+function simulado(m,n) {
+  const q = MATERIAS[m][n].quiz;
+  let acertos = 0;
+  let i = 0;
+
+  function mostra() {
+    if (i >= q.length) {
+      const p = Math.round(acertos / q.length * 100);
+      prog[m+n] = p;
+      salvar();
+
+      tela(`
+        <div class="card">
+          <h2>🏆 Resultado</h2>
+          <h1>${p}%</h1>
+          <p>Você acertou ${acertos} de ${q.length} questões.</p>
+          <button onclick="aula('${m}','${n}')">Estudar novamente</button>
+          <button class="alt" onclick="home()">Voltar ao início</button>
+        </div>
+      `);
+      return;
+    }
+
+    const x = q[i];
+
+    tela(`
+      <div class="card">
+        <p>Questão ${i+1} de ${q.length}</p>
+        <h3>${m} · ${n}</h3>
+        <p>${x.p}</p>
+        ${x.o.map((t,k) => `
+          <button class="alt"
+            onclick="responder(${k})">${t}</button>
+        `).join("")}
+        <div id="fb"></div>
+      </div>
+    `);
+  }
+
+  window.responder = k => {
+    const ok = k === q[i].c;
+    if (ok) acertos++;
+
+    document.getElementById("fb").innerHTML =
+      ok ? "<p class='ok'>Correto!</p>" :
+      "<p class='err'>Resposta incorreta. Resposta: " +
+      q[i].o[q[i].c] + "</p>";
+
+    setTimeout(() => {
+      i++;
+      mostra();
+    }, 1200);
+  };
+
+  mostra();
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+
+home();
+
 </script>
 </body>
 </html>
