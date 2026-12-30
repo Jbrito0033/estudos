@@ -1,4 +1,4 @@
-const V = "estudos-v1";
+const V = "estudos-v2";
 const ARQ = ["./", "./index.html", "./manifest.json", "./icone.svg"];
 
 self.addEventListener("install", e => {
