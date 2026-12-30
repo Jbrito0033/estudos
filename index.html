@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudos</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f6fb;color:#222}
+header{background:#2d4de0;color:#fff;padding:14px 18px;font-size:20px}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px;margin:10px 0;box-shadow:0 1px 4px #0002}
+button{background:#2d4de0;color:#fff;border:0;border-radius:8px;padding:10px 14px;margin:4px 4px 4px 0;font-size:15px;cursor:pointer}
+button.alt{background:#e3e7f8;color:#2d4de0}
+.ok{color:#0a8f3c;font-weight:bold}.err{color:#c62828;font-weight:bold}
+textarea,input{width:100%;box-sizing:border-box;padding:8px;margin:4px 0}
+#chat{white-space:pre-wrap;background:#eef;border-radius:8px;padding:10px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>📚 Plataforma de Estudos</header>
+<main id="app"></main>
+<script>
+const NIVEIS=["Básico","Intermediário","Avançado"];
+const MATERIAS={
+"Português":{
+ "Básico":{aula:"Substantivo nomeia seres e coisas. Adjetivo caracteriza o substantivo. Verbo indica ação, estado ou fenômeno.",
+  quiz:[{p:"Na frase 'O menino correu', qual é o verbo?",o:["O","menino","correu"],c:2},
+        {p:"'Bonita' em 'casa bonita' é:",o:["substantivo","adjetivo","verbo"],c:1}]},
+ "Intermediário":{aula:"Concordância verbal: o verbo concorda com o sujeito em número e pessoa. Ex.: 'Os alunos estudam'.",
+  quiz:[{p:"Qual está correta?",o:["Os alunos estuda","Os alunos estudam","Os aluno estudam"],c:1}]},
+ "Avançado":{aula:"Crase: fusão da preposição 'a' com o artigo 'a'. Ex.: 'Vou à escola'. Não ocorre antes de verbo.",
+  quiz:[{p:"Qual usa crase corretamente?",o:["Vou a pé","Vou à feira","Começou a chover à"],c:1}]}},
+"Matemática":{
+ "Básico":{aula:"Operações básicas: soma, subtração, multiplicação e divisão. Porcentagem: 10% de 200 = 20.",
+  quiz:[{p:"Quanto é 15% de 200?",o:["20","30","25"],c:1},{p:"8 x 7 =",o:["54","56","58"],c:1}]},
+ "Intermediário":{aula:"Equação do 1º grau: isole o x. Ex.: 2x+4=10 → x=3.",
+  quiz:[{p:"Resolva 3x-6=9",o:["x=3","x=5","x=7"],c:1}]},
+ "Avançado":{aula:"Bhaskara: x=(-b±√(b²-4ac))/2a. Delta negativo: sem raízes reais.",
+  quiz:[{p:"x²-5x+6=0 tem raízes:",o:["1 e 6","2 e 3","-2 e -3"],c:1}]}},
+"História":{
+ "Básico":{aula:"O Brasil foi colonizado por Portugal a partir de 1500. A Independência ocorreu em 1822.",
+  quiz:[{p:"Ano da Independência do Brasil:",o:["1500","1822","1889"],c:1}]},
+ "Intermediário":{aula:"A República foi proclamada em 1889, com Marechal Deodoro da Fonseca.",
+  quiz:[{p:"A República foi proclamada em:",o:["1822","1889","1930"],c:1}]},
+ "Avançado":{aula:"Era Vargas (1930–1945): centralização, CLT e Estado Novo.",
+  quiz:[{p:"A CLT foi criada na era:",o:["Vargas","JK","Sarney"],c:0}]}},
+"Geografia":{
+ "Básico":{aula:"O Brasil tem 5 regiões: Norte, Nordeste, Centro-Oeste, Sudeste e Sul.",
+  quiz:[{p:"Quantas regiões tem o Brasil?",o:["4","5","6"],c:1}]},
+ "Intermediário":{aula:"Biomas brasileiros: Amazônia, Cerrado, Caatinga, Mata Atlântica, Pampa e Pantanal.",
+  quiz:[{p:"Bioma exclusivamente brasileiro:",o:["Caatinga","Savana","Tundra"],c:0}]},
+ "Avançado":{aula:"Urbanização, globalização e geopolítica são temas recorrentes em concursos.",
+  quiz:[{p:"Êxodo rural é:",o:["Campo→cidade","Cidade→campo","Entre países"],c:0}]}},
+"Física":{
+ "Básico":{aula:"Velocidade média = distância ÷ tempo.",
+  quiz:[{p:"100 km em 2 h dá:",o:["25 km/h","50 km/h","200 km/h"],c:1}]},
+ "Intermediário":{aula:"Leis de Newton: inércia, F=m·a, ação e reação.",
+  quiz:[{p:"F=m·a. Com m=2 e a=3, F vale:",o:["5","6","9"],c:1}]},
+ "Avançado":{aula:"Energia cinética: Ec = m·v²/2. Energia potencial: Ep = m·g·h.",
+  quiz:[{p:"Ec com m=2 e v=3:",o:["6","9","18"],c:1}]}},
+"Inglês":{
+ "Básico":{aula:"Verb to be: I am, you are, he/she/it is, we/you/they are.",
+  quiz:[{p:"She ___ a teacher.",o:["am","is","are"],c:1}]},
+ "Intermediário":{aula:"Past simple: regulares terminam em -ed (walked). Irregulares: go→went.",
+  quiz:[{p:"Past of 'go':",o:["goed","went","gone"],c:1}]},
+ "Avançado":{aula:"Present perfect: have/has + particípio. Ex.: 'I have lived here for 5 years'.",
+  quiz:[{p:"She ___ finished.",o:["have","has","is"],c:1}]}},
+"Informática":{
+ "Básico":{aula:"Hardware é a parte física; software, a parte lógica.",
+  quiz:[{p:"Mouse é:",o:["software","hardware","sistema"],c:1}]},
+ "Intermediário":{aula:"Atalhos: Ctrl+C copia, Ctrl+V cola, Ctrl+Z desfaz.",
+  quiz:[{p:"Ctrl+Z faz:",o:["copiar","desfazer","salvar"],c:1}]},
+ "Avançado":{aula:"Segurança: phishing é golpe que engana o usuário para roubar dados.",
+  quiz:[{p:"Phishing é:",o:["vírus de hardware","golpe de engano","backup"],c:1}]}}
+};
+const app=document.getElementById("app");
+const prog=JSON.parse(localStorage.getItem("prog")||"{}");
+const salvar=()=>localStorage.setItem("prog",JSON.stringify(prog));
+
+function home(){
+ app.innerHTML="<h2>Escolha a matéria</h2>"+Object.keys(MATERIAS).map(m=>
+  `<div class="card"><b>${m}</b><br>`+NIVEIS.map(n=>{
+    const s=prog[m+n];return `<button class="alt" onclick="aula('${m}','${n}')">${n}${s!=null?" ("+s+"%)":""}</button>`}).join("")+"</div>").join("");
+}
+function aula(m,n){
+ const d=MATERIAS[m][n];
+ app.innerHTML=`<button class="alt" onclick="home()">← Voltar</button>
+ <div class="card"><h3>${m} · ${n}</h3><p>${d.aula}</p>
+ <button onclick="simulado('${m}','${n}')">Fazer exercícios</button></div>
+ <div class="card"><b>👩‍🏫 Professor virtual</b>
+ <input id="chave" placeholder="Chave da API (guardada só no seu aparelho)" value="${localStorage.getItem('chave')||''}">
+ <textarea id="duvida" rows="3" placeholder="Pergunte sua dúvida..."></textarea>
+ <button onclick="perguntar('${m}','${n}')">Perguntar</button><div id="chat"></div></div>`;
+}
+function simulado(m,n){
+ const q=MATERIAS[m][n].quiz;let acertos=0,i=0;
+ function mostra(){
+  if(i>=q.length){const p=Math.round(acertos/q.length*100);prog[m+n]=p;salvar();
+   app.innerHTML=`<div class="card"><h3>Resultado: ${p}%</h3><button onclick="home()">Início</button></div>`;return}
+  const x=q[i];
+  app.innerHTML=`<div class="card"><b>${i+1}/${q.length}</b><p>${x.p}</p>`+
+   x.o.map((t,k)=>`<button class="alt" onclick="resp(${k})">${t}</button>`).join("")+`<div id="fb"></div></div>`;
+ }
+ window.resp=k=>{const ok=k==q[i].c;if(ok)acertos++;
+  document.getElementById("fb").innerHTML=ok?'<p class="ok">Correto!</p>':'<p class="err">Errado. Resposta: '+q[i].o[q[i].c]+'</p>';
+  setTimeout(()=>{i++;mostra()},1200)};
+ mostra();
+}
+async function perguntar(m,n){
+ const chave=document.getElementById("chave").value,duvida=document.getElementById("duvida").value;
+ localStorage.setItem("chave",chave);
+ const chat=document.getElementById("chat");chat.textContent="Pensando...";
+ try{
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",
+   headers:{"content-type":"application/json","x-api-key":chave,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+   body:JSON.stringify({model:"claude-sonnet-4-5",max_tokens:800,
+    system:`Você é um professor paciente de ${m}, nível ${n}, preparando um aluno brasileiro para a vida e concursos. Explique passo a passo, com exemplos simples.`,
+    messages:[{role:"user",content:duvida}]})});
+  const j=await r.json();chat.textContent=j.content?j.content[0].text:JSON.stringify(j);
+ }catch(e){chat.textContent="Sem internet ou chave inválida."}
+}
+home();
+</script>
+</body>
+</html>
