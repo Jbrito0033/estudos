@@ -1,0 +1,11 @@
+{
+  "name": "Plataforma de Estudos",
+  "short_name": "Estudos",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#2d4de0",
+  "icons": [
+    { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
